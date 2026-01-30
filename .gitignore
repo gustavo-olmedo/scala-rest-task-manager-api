@@ -7,3 +7,10 @@ target
 /.project
 /.settings
 /RUNNING_PID
+
+# Scala / sbt
+target/
+
+# Metals
+.metals/
+.bloop/
