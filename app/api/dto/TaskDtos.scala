@@ -10,7 +10,7 @@ final case class CreateTaskRequest(
   description: Option[String]
 )
 
-final case UpdateTaskRequest(
+final case class UpdateTaskRequest(
   title: Option[String],
   description: Option[Option[String]],
   status: Option[String]
