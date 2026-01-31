@@ -1,9 +1,10 @@
 package api.dto
 
-import domain.{Task, TaskStatus}
+import domain.Task
 import play.api.libs.json._
 import play.api.libs.functional.syntax._
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 
 final case class CreateTaskRequest(
     title: String,
@@ -12,7 +13,9 @@ final case class CreateTaskRequest(
 
 final case class UpdateTaskRequest(
     title: Option[String],
-    description: Option[Option[String]],
+    description: Option[
+      Option[String]
+    ], // None = missing, Some(None)=clear, Some(Some(x))=set
     status: Option[String]
 )
 
@@ -26,31 +29,47 @@ final case class TaskResponse(
 )
 
 object TaskJson {
-  // Instant format (ISO-8601)
-  implicit val instantFormat: Format[Instant] =
-    Format(
-      Reads.instantReads,
-      Writes.temporalWrites[Instant, java.time.format.DateTimeFormatter](
-        java.time.format.DateTimeFormatter.ISO_INSTANT
-      )
+
+  implicit val instantReads: Reads[Instant] =
+    Reads.of[String].map(Instant.parse)
+
+  implicit val instantWrites: Writes[Instant] =
+    Writes.temporalWrites[Instant, DateTimeFormatter](
+      DateTimeFormatter.ISO_INSTANT
     )
+
+  implicit val instantFormat: Format[Instant] =
+    Format(instantReads, instantWrites)
 
   implicit val createReads: Reads[CreateTaskRequest] = (
     (__ \ "title").read[String] and
       (__ \ "description").readNullable[String]
   )(CreateTaskRequest.apply _)
 
+  private val updateDescriptionReads: Reads[Option[Option[String]]] =
+    Reads { json =>
+      (json \ "description") match {
+        case JsDefined(JsNull) =>
+          JsSuccess(Some(None))
+
+        case JsDefined(JsString(s)) =>
+          JsSuccess(Some(Some(s)))
+
+        case JsDefined(_) =>
+          JsError((__ \ "description"), "must be a string or null")
+
+        case _: JsUndefined =>
+          JsSuccess(None)
+      }
+    }
+
   implicit val updateReads: Reads[UpdateTaskRequest] = (
     (__ \ "title").readNullable[String] and
-      // This allows:
-      // - missing field => None
-      // - "description": "null" => Some(None) (clear)
-      // - "description": "x" => Some(Some("x"))
-      (__ \ "description").readNullable[Option[String]] and
+      updateDescriptionReads and
       (__ \ "status").readNullable[String]
   )(UpdateTaskRequest.apply _)
 
-  implicit val taskReponseWrites: OWrites[TaskResponse] =
+  implicit val taskResponseWrites: OWrites[TaskResponse] =
     Json.writes[TaskResponse]
 
   def toResponse(t: Task): TaskResponse =
