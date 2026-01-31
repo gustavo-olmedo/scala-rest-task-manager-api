@@ -1,6 +1,7 @@
 package controllers
 
 import api.dto.{CreateTaskRequest, UpdateTaskRequest, TaskJson}
+import api.dto.TaskJson._
 import play.api.libs.json._
 import play.api.mvc._
 import service.{ServiceError, TaskService}
