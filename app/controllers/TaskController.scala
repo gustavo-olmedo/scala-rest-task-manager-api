@@ -7,8 +7,6 @@ import service.{ServiceError, TaskService}
 
 import javax.inject._
 import scala.concurrent.{ExecutionContext, Future}
-import java.util.concurrent.Future
-import java.util.concurrent.Future
 
 @Singleton
 class TaskController @Inject() (cc: ControllerComponents, service: TaskService)(
