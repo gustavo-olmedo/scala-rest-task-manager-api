@@ -17,7 +17,7 @@ class InMemoryTaskRepository @Inject() (implicit ec: ExecutionContext)
 
   override def create(
       title: String,
-      description: Option[string]
+      description: Option[String]
   ): Future[Task] = Future {
     val now = Instant.now()
     val id = idSeq.incrementAndGet()
